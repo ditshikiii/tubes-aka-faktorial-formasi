@@ -1,0 +1,400 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Faktorial iteratif vs rekursif</title>
+<meta name="claude:search" content="Aplikasi web bertema sepak bola untuk menghitung banyaknya kemungkinan susunan formasi 11 posisi dari N pemain (P(N,11) = N!/(N-11)!) dengan skala dari dataset FIFA17, sekaligus membandingkan running time algoritma faktorial iteratif dan rekursif yang ditulis dalam C++ (WebAssembly). Menu Hitung, Uji, Hasil, Data & kode, dan Panduan; grafik, tabel, papan skor, dan lapangan formasi interaktif.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700;800&family=Barlow:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="css/style.css">
+
+</head>
+<body>
+<header class="bar"><div class="barin">
+  <a class="brand" href="#hitung" aria-label="Beranda"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="10"/><path d="M12 7l4 3-1.5 4.5h-5L8 10z"/><path d="M12 2v5M16 10l5-2M14.5 14.5l3 5M9.5 14.5l-3 5M8 10L3 8"/></svg><span>Hitung Formasi<small>faktorial iteratif vs rekursif</small></span></a>
+  <nav class="tabs" aria-label="Menu utama"><a href="#hitung" data-v="hitung"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="M12 5v14"/><circle cx="12" cy="12" r="3"/></svg><span>Hitung</span></a><a href="#uji" data-v="uji"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5v14l11-7z"/></svg><span>Uji</span></a><a href="#hasil" data-v="hasil"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/></svg><span>Hasil</span><i class=dot></i></a><a href="#tentang" data-v="tentang"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 6h16M4 12h16M4 18h10"/></svg><span>Data & kode</span></a><a href="#panduan" data-v="panduan"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M9.5 9.5a2.5 2.5 0 1 1 3.5 2.3c-.7.3-1 .8-1 1.5V14M12 17.5v.01"/></svg><span>Panduan</span></a></nav>
+  <button type="button" class="ibtn" id="openIntro" aria-label="Pengenalan singkat"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M9.5 9.5a2.5 2.5 0 1 1 3.5 2.3c-.7.3-1 .8-1 1.5V14M12 17.5v.01"/></svg></button>
+</div></header>
+
+<main>
+<section class="view" id="v-hitung" aria-labelledby="hH">
+  <div class="band hero hero-s"><div class="wrap">
+    <h1 id="hH">Berapa banyak susunan formasi dari N pemain?</h1>
+    <p>Satu formasi punya 11 posisi. Isi jumlah pemain yang tersedia, misalnya satu skuad dari dataset FIFA17, lalu hitung banyaknya kemungkinan susunan formasi dengan algoritma faktorial <b>iteratif</b> dan <b>rekursif</b> yang ditulis dalam C++.</p>
+    <span class="ex">Rumus: <b>P(N, 11) = N × (N − 1) × … × (N − 10) = N! / (N − 11)!</b></span>
+  </div></div>
+  <div class="band main"><div class="wrap">
+  <div class="hgrid2">
+    <section class="card ctl" aria-label="Masukan">
+      <div>
+        <h3><span class="num">1</span>Jumlah pemain tersedia (N)</h3>
+        <form class="add" id="nform"><input type="text" id="nIn" value="28" aria-label="Jumlah pemain N, bisa lebih dari satu dipisah koma" inputmode="numeric" autocomplete="off" placeholder="misal 11, 28, 30, 60"></form>
+        <p class="hint" style="margin:6px 0 0">Satu nilai atau beberapa nilai dipisah koma, misalnya <b>11, 28, 30, 60</b>. Minimal 11, maksimal 40.000.</p>
+        <p class="hint err" id="nerr"></p>
+        <div class="pre" id="npre">
+          <button type="button" data-n="11">11 · satu tim</button>
+          <button type="button" data-n="18">18 · skuad terkecil</button>
+          <button type="button" data-n="28">28 · median skuad</button>
+          <button type="button" data-n="33">33 · skuad terbesar</button>
+          <button type="button" data-n="17560">17.560 · seluruh dataset</button>
+        </div>
+        <details class="help"><summary>Dari mana angka N?</summary><div><p>Klik tombol di atas untuk menambah atau menghapus nilai dari daftar. Angka-angka itu berasal dari dataset FIFA17: 17.560 pemain di 632 klub, dengan 18 sampai 33 pemain per klub (median 28). Satu skuad adalah contoh "sejumlah kecil pemain" yang tersedia untuk mengisi 11 posisi.</p><p>Perhitungan ini menganggap setiap pemain bisa mengisi posisi mana saja, dan satu pemain hanya dipakai sekali.</p></div></details>
+      </div>
+      <div>
+        <h3><span class="num">2</span>Pilih formasi</h3>
+        <div class="fms" role="group" aria-label="Formasi" id="fms"></div>
+        <details class="help"><summary>Apakah formasi mengubah hasil?</summary><div><p>Tidak. Setiap formasi punya 11 posisi berbeda, jadi banyak susunannya sama. Formasi hanya menentukan nama posisi yang ditampilkan di lapangan.</p></div></details>
+      </div>
+      <div>
+        <h3><span class="num">3</span>Pilih algoritma</h3>
+        <div class="seg" role="group" aria-label="Algoritma untuk menghitung">
+          <button type="button" data-hm="it" aria-pressed="false">Iteratif</button>
+          <button type="button" data-hm="rc" aria-pressed="false">Rekursif</button>
+          <button type="button" data-hm="both" aria-pressed="true">Keduanya</button>
+        </div>
+        <details class="help"><summary>Apa bedanya?</summary><div><p>Keduanya menghitung N! lalu membaginya dengan (N − 11)!.</p><p><b>Iteratif</b> memakai perulangan: 1 × 2 × 3 × … × N dikalikan satu per satu.</p><p><b>Rekursif</b> memakai fungsi yang memanggil dirinya: untuk tahu N!, tanya dulu (N − 1)!, lalu kalikan N. Setiap pertanyaan yang menunggu jawaban menumpuk di memori, sebanyak N tingkat.</p></div></details>
+      </div>
+      <div>
+        <button type="button" class="go" id="hgo">▶ Hitung formasi</button>
+        <p class="stat" id="hstat" aria-live="polite"></p>
+      </div>
+      <div class="rwrap">
+        <h3><span class="num">4</span>Rincian pilihan per posisi</h3>
+        <p class="hint" style="margin:-4px 0 8px" id="rinciSub">Posisi diisi berurutan; pemain yang sudah dipakai tidak bisa dipilih lagi.</p>
+        <div class="scroll"><table class="rinci" id="rinci"><thead><tr><th>Slot</th><th>Posisi</th><th>Banyak pilihan</th></tr></thead><tbody></tbody></table></div>
+        <p class="hint" id="rinciNote"></p>
+      </div>
+    </section>
+    <section class="card hout" id="hout" aria-live="polite" aria-labelledby="hq">
+      <p class="sub" id="hq" style="margin:0">Menyiapkan…</p>
+      <div class="rnum" id="hres">–</div>
+      <p class="runit"><b>susunan formasi</b> <span id="hdig"></span></p>
+      <p class="hint" id="hform" style="margin:2px 0 10px"></p>
+      <div class="algs" id="halgs"></div>
+      <p class="verdict" id="hver"></p>
+      <div class="hmulti" id="hmulti" hidden><h3 style="margin:4px 0 6px">Hasil untuk setiap N</h3><div class="scroll"><table><thead><tr><th>N</th><th>P(N, 11)</th><th>Iteratif (ms)</th><th>Rekursif (ms)</th><th>Lebih cepat</th></tr></thead><tbody id="hmb"></tbody></table></div><p class="hint" style="margin:6px 0 0">Klik baris untuk menampilkan detail, rincian, dan lapangan N tersebut.</p></div>
+      <details class="help" id="hfull" hidden><summary>Lihat semua digit</summary><div><textarea id="hall" readonly rows="3" aria-label="Semua digit banyak susunan"></textarea><button type="button" class="ghost" id="hcopy" style="margin-top:8px">Salin angka</button></div></details>
+      <div class="pitch" id="pwrap"><svg id="pitch" aria-label="Lapangan dengan posisi formasi"></svg></div>
+      <div class="plist" id="plist"></div>
+      <p class="hint" id="pnote">Angka di bawah tiap posisi = banyak pilihan pemain untuk slot itu. Semua angka ini dikalikan menjadi banyak susunan formasi.</p>
+      <div class="row" style="margin-top:4px"><button type="button" class="ghost" id="shuf">Acak contoh susunan dari dataset</button><button type="button" class="ghost" id="unshuf" hidden>Tampilkan banyak pilihan</button></div>
+    </section>
+  </div>
+  <section class="card hchart" aria-labelledby="hcT">
+    <div class="fhead"><div><h2 id="hcT">Grafik running time untuk N yang diisi</h2><p class="sub" id="fsub2">Jika kamu mengisi beberapa nilai N, grafik memakai nilai-nilai itu. Jika hanya satu, grafik memakai beberapa jumlah pemain dari 11 sampai N. Setiap titik diukur 3 putaran (minimal 100 ms per putaran untuk setiap algoritma), lalu diambil median.</p></div></div>
+    <div class="legend"><span><i style="background:var(--it)"></i>Iteratif</span><span><i style="background:var(--rc)"></i>Rekursif</span></div>
+    <div class="fig ffig"><svg id="fsvg" role="img" aria-label="Grafik running time dari 11 sampai N pemain untuk algoritma iteratif dan rekursif"></svg></div>
+    <div class="read"><span><b>Ke kanan</b> = jumlah pemain makin besar</span><span><b>Ke atas</b> = waktu makin lama</span><span><b>Garis lebih rendah</b> = lebih cepat</span></div>
+    <p class="hint" id="fnote"></p>
+    <details class="help"><summary>Cara membaca grafik ini</summary><div><p>Setiap titik adalah waktu menghitung P(N, 11) untuk satu jumlah pemain. Untuk N kecil seperti satu skuad, waktunya sangat singkat (kurang dari 0,001 ms), jadi garisnya bisa sedikit bergelombang.</p><p>Makin besar N, makin banyak perkalian untuk N! dan makin panjang angkanya, jadi waktunya naik. Untuk membandingkan banyak N sekaligus dengan pengukuran 3 putaran, buka halaman Uji.</p></div></details>
+  </section>
+  <div class="cta card"><div><b>Ingin membandingkan kecepatan kedua algoritma?</b><span>Uji banyak jumlah pemain sekaligus, dari 11 sampai seluruh 17.560 pemain dataset, lalu lihat tabel dan grafiknya.</span></div><a class="go small" href="#uji">Uji perbandingan →</a></div>
+  </div></div>
+</section>
+
+<section class="view" id="v-uji" aria-label="Uji" hidden>
+  <div class="band hero"><div class="wrap hgrid">
+    <div>
+    <h1>Uji perbandingan running time</h1>
+    <p>Hitung banyak susunan formasi <b>P(N, 11) = N! / (N − 11)!</b> untuk banyak jumlah pemain N sekaligus, dengan kedua algoritma. Aplikasi mengukur waktu masing-masing lalu membandingkannya.</p>
+    <span class="ex">Contoh: <b>28 pemain (median skuad) → 857.180.548.224.000 susunan</b>. Diuji sampai seluruh 17.560 pemain dataset, plus uji batas memori sampai 40.000.</span>
+    </div>
+    <div class="board" aria-live="polite">
+    <div class="score">
+      <div class="team"><i style="background:#4fd08a"></i>Iteratif</div>
+      <div class="pts"><b id="sIt">0</b><span>–</span><b id="sRc">0</b></div>
+      <div class="team"><i style="background:#ff7a45"></i>Rekursif</div>
+    </div>
+    <p class="bnote" id="bnote">Skor = jumlah ukuran input yang dimenangkan</p>
+  </div>
+  </div></div>
+  <div class="band main"><div class="wrap">
+    <div class="done" id="done" hidden><span id="doneTxt">Pengujian selesai.</span><a class="go small" href="#hasil">Lihat hasil lengkap →</a></div>
+    <div class="top">
+  <section class="card figc" aria-label="Grafik running time">
+    <div class="fhead">
+      <div><h2 id="find">Menyiapkan pertandingan…</h2><p class="sub" id="fsub">Waktu rata-rata per pemanggilan (milidetik).</p></div>
+      <div class="seg2" role="group" aria-label="Skala grafik"><button type="button" id="sLog" aria-pressed="true">Log-log</button><button type="button" id="sLin" aria-pressed="false">Linear</button></div>
+    </div>
+    <div class="legend"><span><i style="background:var(--it)"></i>Iteratif</span><span><i style="background:var(--rc)"></i>Rekursif</span></div>
+    <div class="fig"><svg id="chart" role="img" aria-label="Grafik running time faktorial iteratif dan rekursif"></svg></div>
+    <div class="read"><span><b>Ke kanan</b> = jumlah pemain N makin besar</span><span><b>Ke atas</b> = waktu makin lama</span><span><b>Garis lebih rendah</b> = lebih cepat</span></div>
+    <details class="help"><summary>Apa itu skala log-log?</summary><div><p>Di skala log, tiap garis bantu bernilai 10 kali garis di bawahnya (0,001 → 0,01 → 0,1 → 1). Ini membuat angka yang sangat kecil dan sangat besar bisa muat dalam satu grafik.</p><p>Pilih <b>Linear</b> untuk melihat jarak waktu yang sebenarnya. Di situ terlihat bahwa perbedaan baru terasa saat n besar.</p></div></details>
+  </section>
+  <section class="card ctl" aria-label="Pengaturan pengujian">
+    <div>
+      <h3><span class="num">1</span>Pilih algoritma</h3>
+      <div class="teams">
+        <button type="button" class="tbtn" id="mIt" aria-pressed="true" style="--c:var(--it)"><b>Iteratif</b><small>perulangan for</small></button>
+        <button type="button" class="tbtn" id="mRc" aria-pressed="true" style="--c:var(--rc)"><b>Rekursif</b><small>memanggil diri sendiri</small></button>
+      </div>
+      <details class="help"><summary>Apa bedanya?</summary><div><p><b>Iteratif</b> seperti menghitung dengan kalkulator: 1 × 2, hasilnya × 3, hasilnya × 4, dan seterusnya sampai N.</p><p><b>Rekursif</b> seperti estafet: untuk tahu 5!, tanya dulu 4!; untuk tahu 4!, tanya dulu 3!, dan seterusnya. Setiap pertanyaan yang menunggu jawaban menumpuk di memori.</p><p>Hasil akhirnya selalu sama. Yang dibandingkan adalah kecepatan dan memorinya.</p></div></details>
+    </div>
+    <div>
+      <h3><span class="num">2</span>Jumlah pemain (ukuran input N)</h3>
+      <div class="chips" id="chips"></div>
+      <form class="add" id="addf"><input type="number" id="addn" min="11" max="40000" placeholder="Tambah N, misal 1500" aria-label="Tambah ukuran input"><button class="ghost" type="submit">Tambah</button></form>
+      <p class="hint err" id="aerr"></p>
+      <div class="pre">
+        <button type="button" data-p="11,18,28,33,100,1000,10000,17560">Dataset FIFA17</button>
+        <button type="button" data-p="11,20,50,100,250,500,1000,2000,3000,5000,7500,10000">Standar tugas</button>
+        <button type="button" data-p="11,18,28,33">Ukuran skuad</button>
+        <button type="button" data-p="10000,17560,25000,30000,35000,40000">Uji batas memori</button>
+        <button type="button" data-p="11,18,20,28,33,50,100,250,500,1000,2000,3000,5000,7500,10000,17560,25000,30000,35000,40000">Lengkap (laporan, 20 N)</button>
+        <button type="button" data-p="">Kosongkan</button>
+      </div>
+      <details class="help"><summary>Apa itu ukuran input?</summary><div><p>Ukuran input adalah jumlah pemain N yang tersedia (minimal 11). Untuk setiap N, aplikasi menghitung banyak susunan formasi P(N, 11) = N! / (N − 11)! dengan algoritma faktorial. Setiap angka di atas diuji satu per satu.</p><p>Makin besar N, makin banyak perkalian dan makin besar angka N! yang dihitung (10.000! punya 35.660 digit), jadi waktunya makin lama. Klik × untuk menghapus angka.</p></div></details>
+    </div>
+    <div>
+      <h3><span class="num">3</span>Mulai pengujian</h3>
+      <p class="hint" style="margin:0 0 10px">Setiap jumlah pemain diukur minimal 300 ms untuk tiap algoritma, diulang 3 putaran, lalu diambil nilai tengahnya. Cara ini sama dengan yang dipakai di laporan.</p>
+      <button type="button" class="go" id="run">▶ Mulai pengujian</button>
+      <div class="prog" aria-hidden="true"><i id="bar"></i></div>
+      <p class="stat" id="stat" aria-live="polite"></p>
+      <details class="help"><summary>Kenapa diulang berkali-kali?</summary><div><p>Untuk jumlah pemain kecil, satu kali hitung hanya sekitar 0,0002 ms, lebih singkat dari ketelitian "stopwatch" browser. Karena itu fungsinya dijalankan berulang selama 300 ms, lalu total waktunya dibagi jumlah pengulangan, seperti menimbang satu rim kertas lalu membaginya per lembar.</p><p>Seluruh pengukuran diulang 3 putaran dan diambil nilai tengahnya, supaya satu gangguan sesaat di komputer tidak merusak hasil.</p></div></details>
+    </div>
+  </section>
+    </div>
+  </div></div>
+</section>
+
+<section class="view" id="v-hasil" aria-labelledby="hh" hidden><div class="band"><div class="wrap">
+  <div class="phead"><div><h1 id="hh">Hasil pengujian</h1><p class="lead">Ringkasan, kesimpulan, dan tabel lengkap dari pengujian terakhir.</p></div><a class="ghost lnk" href="#uji">↻ Uji ulang</a></div>
+  <div class="card emptyc" id="hEmpty"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/></svg><h2>Belum ada hasil</h2><p class="sub">Jalankan pengujian dulu di halaman Uji. Hasilnya akan muncul di sini.</p><a class="go small" href="#uji">▶ Ke halaman Uji</a></div>
+  <div id="hBody">
+  <div class="kpis" id="kpis"></div>
+<section class="card concl" id="concl" aria-live="polite"><h2>Kesimpulan singkat</h2><ul id="cl"><li>Kesimpulan muncul setelah pengujian selesai.</li></ul></section>
+
+<div class="thead">
+  <div><h2>Tabel perbandingan</h2><p class="sub" style="margin:0">Satu baris untuk setiap ukuran input. Angka waktu makin kecil berarti makin cepat.</p>
+  <details class="help"><summary>Cara membaca tabel</summary><div><p><b>Pemain (N)</b>: jumlah pemain yang tersedia. <b>Banyak susunan</b>: jawabannya, yaitu P(N, 11) = N! / (N − 11)!, ditulis singkat untuk angka besar (× 10 pangkat). <b>Iteratif (ms)</b> dan <b>Rekursif (ms)</b>: waktu rata-rata sekali hitung, dalam milidetik (1 ms = 1/1000 detik).</p><p><b>Rasio rek/iter</b>: waktu rekursif dibagi waktu iteratif. Di atas 1 berarti iteratif lebih cepat; di bawah 1 berarti rekursif lebih cepat.</p><p><b>Lebih cepat</b>: pemenang baris itu. Jika selisihnya kurang dari 5%, dianggap <b>Seri</b> karena perbedaan sekecil itu bisa terjadi akibat gangguan kecil di komputer.</p></div></details></div>
+  <button type="button" class="ghost" id="copy">Salin tabel (CSV)</button>
+</div>
+<div class="card tcard"><div class="scroll">
+  <table id="tbl">
+    <thead><tr><th>Pemain (N)</th><th>Banyak susunan P(N, 11)</th><th>Iteratif (ms)</th><th>Rekursif (ms)</th><th class="hide-s">Rasio rek/iter</th><th>Lebih cepat</th></tr></thead>
+    <tbody id="tb"><tr><td colspan="6" class="empty">Belum ada hasil.</td></tr></tbody>
+  </table>
+</div></div>
+
+
+  </div>
+</div></div></section>
+
+<section class="view" id="v-tentang" aria-labelledby="ht" hidden><div class="band"><div class="wrap">
+  <div class="phead"><div><h1 id="ht">Data &amp; kode</h1><p class="lead">Asal nilai N dari dataset FIFA17, dan kode C++ yang diuji.</p></div></div>
+  <section class="card ds" style="margin-top:0" aria-labelledby="hd">
+  <h2 id="hd">Dari mana angka N berasal?</h2>
+  <p class="sub">Data diambil dari dataset FIFA17 (FIFA Player Stats Database, Kaggle). Setiap baris adalah satu pemain lengkap dengan klubnya. Dataset dipakai sebagai <b>skala</b> jumlah pemain N: berapa pemain yang biasanya tersedia dalam satu skuad, sampai seluruh pemain dataset.</p>
+  <div class="dstat">
+    <div><b>17.560</b><span>pemain dalam dataset</span></div>
+    <div><b>632</b><span>klub</span></div>
+    <div><b>18–33</b><span>pemain per klub (median 28)</span></div>
+    <div><b>11</b><span>posisi dalam satu formasi</span></div>
+  </div>
+  <h3 style="margin-top:6px">Nilai N yang dipakai</h3>
+  <div class="scroll"><table>
+    <thead><tr><th>N</th><th>Artinya dalam sepak bola</th><th>Kenapa dipakai</th></tr></thead>
+    <tbody>
+      <tr><td>11</td><td>Tepat satu tim</td><td>Jumlah paling kecil: 11 pemain untuk 11 posisi, hasilnya 11!</td></tr>
+      <tr><td>18, 28, 33</td><td>Skuad klub terkecil, median, dan terbesar</td><td>Ukuran skuad yang benar-benar ada di dataset</td></tr>
+      <tr><td>100 – 10.000</td><td>Ratusan sampai ribuan pemain</td><td>Uji skalabilitas sesuai contoh deskripsi tugas</td></tr>
+      <tr><td>17.560</td><td>Seluruh pemain dalam dataset</td><td>Ukuran data terbesar. Rekursif harus menyimpan 17.560 tingkat pemanggilan sekaligus di memori</td></tr>
+      <tr><td>25.000 – 40.000</td><td>Melebihi ukuran dataset</td><td>Uji batas memori: mencari titik ketika rekursif gagal (stack overflow), sedangkan iteratif tetap jalan</td></tr>
+    </tbody>
+  </table></div>
+</section>
+  <div style="margin-top:20px"><section class="card" aria-labelledby="ha">
+    <h2 id="ha">Algoritma dan kompleksitas</h2>
+    <p class="sub">Kode yang diukur ditulis dalam <b>C++</b>, lalu dikompilasi ke WebAssembly supaya bisa berjalan di browser. Banyak susunan formasi P(N, 11) = N! / (N − 11)!: hitung N!, lalu bagi dengan 2, 3, …, N − 11.</p>
+    <pre>// ITERATIF: perulangan
+void faktorialIteratif(u32 n) {
+  setSatu();                          // hasil = 1
+  for (u32 i = 2; i &lt;= n; i++)
+    kaliKecil(i);                     // hasil = hasil × i
+}
+void bagiFaktorialIteratif(u32 m) {
+  for (u32 i = 2; i &lt;= m; i++)
+    bagiKecil(i);                     // hasil = hasil ÷ i
+}
+
+// REKURSIF: n! = n × (n − 1)!
+void faktorialRekursif(u32 n) {
+  if (n &lt;= 1) { setSatu(); return; }  // kasus dasar: 1! = 1
+  faktorialRekursif(n - 1);           // hitung (n − 1)! dulu
+  kaliKecil(n);                       // lalu kalikan n
+}
+void bagiFaktorialRekursif(u32 m) {
+  if (m &lt;= 1) return;                 // kasus dasar
+  bagiFaktorialRekursif(m - 1);
+  bagiKecil(m);
+}
+
+// Banyak susunan formasi P(N, 11) = N! / (N − 11)!
+void susunanIteratif(u32 n, u32 k) { faktorialIteratif(n); bagiFaktorialIteratif(n - k); }
+void susunanRekursif(u32 n, u32 k) { faktorialRekursif(n); bagiFaktorialRekursif(n - k); }</pre>
+    <details class="help" style="margin-bottom:12px"><summary>Lihat kode C++ lengkap</summary><div><pre style="margin:0;background:var(--pan)" id="srcFull">typedef unsigned int u32;
+typedef unsigned long long u64;
+
+static const u32 BASIS = 1000000000u;  // 10^9
+static const int MAKS_LIMB = 20000;     // cukup untuk N sampai 40.000
+static const u32 POSISI = 11;           // jumlah posisi dalam satu formasi
+
+static u32 hasil[MAKS_LIMB];            // bilangan hasil
+static int panjang = 0;                 // banyak limb yang terpakai
+
+// hasil = 1
+static void setSatu() {
+    hasil[0] = 1;
+    panjang = 1;
+}
+
+// hasil = hasil * k  (k bilangan kecil). Biayanya sebanding dengan
+// panjang bilangan hasil, jadi makin besar hasil, makin mahal.
+static void kaliKecil(u32 k) {
+    u64 sisa = 0;
+    for (int i = 0; i &lt; panjang; i++) {
+        u64 x = (u64)hasil[i] * k + sisa;
+        hasil[i] = (u32)(x % BASIS);
+        sisa = x / BASIS;
+    }
+    while (sisa &gt; 0) {
+        hasil[panjang++] = (u32)(sisa % BASIS);
+        sisa /= BASIS;
+    }
+}
+
+// hasil = hasil / k  (k bilangan kecil, pembagian selalu habis di sini).
+// Dikerjakan dari limb paling depan, seperti pembagian bersusun.
+static void bagiKecil(u32 k) {
+    u64 sisa = 0;
+    for (int i = panjang - 1; i &gt;= 0; i--) {
+        u64 x = sisa * BASIS + hasil[i];
+        hasil[i] = (u32)(x / k);
+        sisa = x % k;
+    }
+    while (panjang &gt; 1 &amp;&amp; hasil[panjang - 1] == 0) panjang--;
+}
+
+// ---------------------------------------------------------------------
+// ALGORITMA 1: ITERATIF
+// N! dengan perulangan, lalu dibagi (N - 11)! dengan perulangan.
+// Perkalian N - 1 kali, pembagian N - 12 kali -&gt; Theta(N).
+// Memori tambahan Theta(1).
+// ---------------------------------------------------------------------
+void faktorialIteratif(u32 n) {
+    setSatu();
+    for (u32 i = 2; i &lt;= n; i++) {
+        kaliKecil(i);                   // hasil = 1 x 2 x ... x n
+    }
+}
+void bagiFaktorialIteratif(u32 m) {
+    for (u32 i = 2; i &lt;= m; i++) {
+        bagiKecil(i);                   // hasil = hasil / (2 x 3 x ... x m)
+    }
+}
+void susunanIteratif(u32 n, u32 k) {
+    faktorialIteratif(n);               // N!
+    bagiFaktorialIteratif(n - k);       // dibagi (N - k)!
+}
+
+// ---------------------------------------------------------------------
+// ALGORITMA 2: REKURSIF
+// n! = n x (n - 1)!,  1! = 0! = 1
+// T(N) = T(N - 1) + 1 -&gt; Theta(N), ditambah pembagian rekursif Theta(N).
+// Memori tambahan Theta(N) untuk call stack (kedalaman rekursi N).
+// ---------------------------------------------------------------------
+__attribute__((noinline))
+void faktorialRekursif(u32 n) {
+    if (n &lt;= 1) {                       // kasus dasar: 0! = 1! = 1
+        setSatu();
+        return;
+    }
+    faktorialRekursif(n - 1);           // hitung (n - 1)! dulu
+    kaliKecil(n);                       // lalu kalikan n
+}
+__attribute__((noinline))
+void bagiFaktorialRekursif(u32 m) {
+    if (m &lt;= 1) return;                 // kasus dasar: bagi 1! = tidak berubah
+    bagiFaktorialRekursif(m - 1);       // bagi (m - 1)! dulu
+    bagiKecil(m);                       // lalu bagi m
+}
+void susunanRekursif(u32 n, u32 k) {
+    faktorialRekursif(n);               // N!
+    bagiFaktorialRekursif(n - k);       // dibagi (N - k)!
+}
+
+// ---------------------------------------------------------------------
+// PEMBANDING: cara langsung, tanpa menghitung faktorial penuh
+// P(N, k) = (N - k + 1) x ... x (N - 1) x N  -&gt; hanya k perkalian.
+// Dipakai untuk memeriksa hasil dan sebagai pembanding efisiensi.
+// ---------------------------------------------------------------------
+void susunanLangsung(u32 n, u32 k) {
+    setSatu();
+    u32 mulai = n - k + 1;
+    if (mulai &lt; 2) mulai = 2;
+    for (u32 i = mulai; i &lt;= n; i++) {
+        kaliKecil(i);
+    }
+}</pre><p class="hint" style="margin-top:8px">Kompilasi untuk web: clang++ --target=wasm32 -O2 -nostdlib -Wl,--no-entry. Versi program konsol dapat dikompilasi dengan g++ -O2 faktorial.cpp.</p></div></details>
+    <table class="cx">
+      <thead><tr><th>Algoritma</th><th>Waktu</th><th>Memori</th></tr></thead>
+      <tbody><tr><td>Iteratif</td><td>N − 1 perkalian + N − 12 pembagian → Θ(N)</td><td>Θ(1)</td></tr>
+      <tr><td>Rekursif</td><td>T(N) = T(N − 1) + c → Θ(N)</td><td>Θ(N) stack</td></tr>
+      <tr><td>Cara langsung (pembanding)</td><td>10 perkalian, tidak bergantung N</td><td>Θ(1)</td></tr></tbody>
+    </table>
+    <p class="hint" style="margin-top:12px">Θ(N) menganggap perkalian berbiaya tetap. Karena angka N! terus membesar, waktu nyata tumbuh lebih cepat dari linear.</p>
+  </section></div>
+</div></div></section>
+
+<section class="view" id="v-panduan" aria-labelledby="hg2" hidden><div class="band"><div class="wrap">
+  <div class="phead"><div><h1 id="hg2">Panduan</h1><p class="lead">Cara memakai aplikasi dan arti istilah yang muncul.</p></div><button type="button" class="ghost" id="replay">Lihat pengenalan lagi</button></div>
+  <section class="pg" aria-labelledby="hg">
+  <div class="card">
+    <h2 id="hg">Langkah demi langkah</h2>
+    <p class="sub">Langkah memakai aplikasi, dari awal sampai data siap masuk laporan.</p>
+    <ol>
+      <li><b>Isi jumlah pemain N.</b> Di menu <b>Hitung</b>, ketik satu N atau beberapa N dipisah koma (misalnya 11, 28, 30, 60; minimal 11), atau klik angka dari dataset: 11 (satu tim), 18, 28, 33 (ukuran skuad klub), atau 17.560 (seluruh pemain).</li>
+      <li><b>Pilih formasi dan algoritma, lalu tekan Hitung formasi.</b> Formasi hanya menentukan nama posisi di lapangan; jumlahnya sama untuk semua formasi. Hasilnya muncul: banyak susunan formasi, waktu tiap algoritma, rincian pilihan per posisi, grafik, dan lapangannya. Tekan <b>Acak contoh susunan</b> untuk melihat satu contoh dengan nama pemain dari dataset.</li>
+      <li><b>Uji perbandingan.</b> Di menu <b>Uji</b>, pilih preset <b>Dataset FIFA17</b> atau <b>Standar tugas</b> (11 sampai 10.000), lalu tekan <b>Mulai pengujian</b>. Setiap N diukur 3 putaran, jadi tunggu sampai progress bar penuh. Hindari membuka aplikasi lain selama pengujian.</li>
+      <li><b>Baca hasil.</b> Di menu <b>Hasil</b>, mulai dari Kesimpulan singkat, lalu lihat tabel: banyak susunan dan waktu kedua algoritma untuk setiap N.</li>
+      <li><b>Salin ke laporan.</b> Tekan <b>Salin tabel (CSV)</b>, lalu tempel di Excel atau Word. Kolomnya dipisah titik koma.</li>
+    </ol>
+    <p class="tip">Hasil bisa sedikit berbeda setiap kali dijalankan, tergantung kondisi komputer. Ini wajar. Jalankan 2 sampai 3 kali dan pakai hasil yang paling konsisten.</p>
+  </div>
+  <div class="card faq">
+    <h2>Istilah yang sering muncul</h2>
+    <p class="sub">Klik istilah untuk melihat penjelasannya.</p>
+    <details><summary>Faktorial (N!) dan banyak susunan P(N, 11)</summary><p>N! adalah hasil perkalian semua bilangan dari 1 sampai N, misalnya 4! = 4 × 3 × 2 × 1 = 24. Jika 11 posisi diisi dari N pemain, posisi pertama punya N pilihan, posisi kedua N − 1, dan seterusnya sampai posisi ke-11. Banyak susunannya P(N, 11) = N × (N − 1) × … × (N − 10) = N! / (N − 11)!.</p></details>
+    <details><summary>Kenapa formasi tidak mengubah jumlahnya?</summary><p>Formasi 4-3-3, 4-4-2, atau 3-5-2 sama-sama punya 11 posisi berbeda. Yang menentukan jumlah susunan hanya banyaknya posisi dan banyaknya pemain, jadi hasilnya sama. Formasi hanya mengubah nama posisi di lapangan.</p></details>
+    <details><summary>Algoritma</summary><p>Urutan langkah untuk menyelesaikan masalah. Di sini ada dua algoritma faktorial yang memberi jawaban sama tetapi dengan langkah berbeda.</p></details>
+    <details><summary>Running time</summary><p>Lama waktu yang dibutuhkan komputer untuk menjalankan algoritma. Diukur dalam milidetik (ms). 1 ms = 1/1000 detik.</p></details>
+    <details><summary>Kompleksitas waktu Θ(N)</summary><p>Cara menggambarkan seberapa cepat waktu bertambah ketika N membesar. Θ(N) berarti jumlah langkahnya sebanding dengan N: untuk menghitung N! perlu N − 1 perkalian, lalu N − 12 pembagian untuk (N − 11)!. Kedua algoritma di sini sama-sama Θ(N).</p></details>
+    <details><summary>Kenapa waktunya naik lebih cepat dari dua kali lipat?</summary><p>Karena angka N! yang dihitung di tengah jalan sangat besar. Mengalikan angka puluhan ribu digit jauh lebih berat daripada mengalikan angka kecil. Teori Θ(N) menganggap setiap perkalian sama berat, sedangkan di komputer nyata tidak.</p></details>
+    <details><summary>Stack overflow</summary><p>Terjadi pada rekursif saat tumpukan "pertanyaan yang menunggu jawaban" (call stack) terlalu tinggi dan memorinya habis. Iteratif tidak mengalami ini. Di Chrome, aplikasi ini sanggup menghitung P(N, 11) secara rekursif sampai sekitar N = 24.900, jadi seluruh pemain dataset (17.560) masih muat, tetapi N = 25.000 ke atas gagal. Coba preset <b>Uji batas memori</b> di halaman Uji. Batasnya berbeda di tiap browser dan perangkat.</p></details>
+    <details><summary>Adakah cara yang lebih cepat?</summary><p>Ada. P(N, 11) bisa dihitung langsung dengan 11 suku N × (N − 1) × … × (N − 10) tanpa menghitung N! penuh, sehingga waktunya hampir tidak bertambah saat N membesar. Aplikasi ini memakai cara faktorial karena tugasnya membandingkan algoritma faktorial iteratif dan rekursif; cara langsung dipakai sebagai pembanding di laporan.</p></details>
+  </div>
+</section>
+  <p class="note">Sumber data: FIFA Player Stats Database (FIFA17_official_data.csv), Kaggle. Algoritma ditulis dalam C++ dan dijalankan sebagai WebAssembly. Pengukuran berjalan di browser kamu, jadi angkanya bergantung pada perangkat dan browser. Rekursi yang terlalu dalam ditandai stack overflow.</p>
+</div></div></section>
+</main>
+
+<nav class="bnav" aria-label="Menu bawah"><a href="#hitung" data-v="hitung"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="M12 5v14"/><circle cx="12" cy="12" r="3"/></svg><span>Hitung</span></a><a href="#uji" data-v="uji"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5v14l11-7z"/></svg><span>Uji</span></a><a href="#hasil" data-v="hasil"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/></svg><span>Hasil</span><i class=dot></i></a><a href="#tentang" data-v="tentang"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 6h16M4 12h16M4 18h10"/></svg><span>Data & kode</span></a><a href="#panduan" data-v="panduan"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M9.5 9.5a2.5 2.5 0 1 1 3.5 2.3c-.7.3-1 .8-1 1.5V14M12 17.5v.01"/></svg><span>Panduan</span></a></nav>
+
+<dialog id="intro" aria-labelledby="introT">
+  <div class="islides">
+    <div class="islide" data-i="0"><div class="iart"><span class="ib">N</span><span class="ieq">pemain → 11 posisi</span></div><h2 id="introT">Selamat datang</h2><p>Aplikasi ini menghitung <b>banyaknya kemungkinan susunan formasi</b>: 11 posisi di lapangan diisi dari <b>N pemain</b> yang tersedia. Jumlah pemain N diambil dari skala dataset FIFA17, misalnya skuad 28 pemain. Jawabannya memakai <b>faktorial</b>: N! / (N − 11)!.</p></div>
+    <div class="islide" data-i="1" hidden><div class="iart"><span class="tm it">Iteratif</span><span class="vs">vs</span><span class="tm rc">Rekursif</span></div><h2>Dua cara bertanding</h2><p>Faktorial bisa dihitung dengan <b>perulangan (iteratif)</b> atau dengan <b>fungsi yang memanggil dirinya sendiri (rekursif)</b>. Hasilnya sama. Aplikasi ini mengukur mana yang lebih cepat dan lebih hemat memori.</p></div>
+    <div class="islide" data-i="2" hidden><div class="iart"><span class="stp">1</span><span class="stp">2</span><span class="stp">3</span></div><h2>Cara pakai</h2><p><b>1.</b> Di menu <b>Hitung</b>, isi jumlah pemain N, misalnya 28, lalu tekan <b>Hitung formasi</b>. <b>2.</b> Lihat banyak susunan formasi dan waktu kedua algoritma. <b>3.</b> Di menu <b>Uji</b>, bandingkan banyak nilai N sekaligus, lalu buka <b>Hasil</b>. Tombol <b>?</b> berisi penjelasan singkat.</p></div>
+  </div>
+  <div class="idots" aria-hidden="true"><i></i><i></i><i></i></div>
+  <div class="iact"><button type="button" class="ghost" id="iSkip">Lewati</button><button type="button" class="go small" id="iNext">Lanjut</button></div>
+</dialog>
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+<script src="js/data-pemain.js"></script>
+<script src="js/faktorial-wasm.js"></script>
+<script src="js/app.js"></script>
+</body>
+</html>
