@@ -3,6 +3,16 @@
 Tugas Besar Analisis Kompleksitas Algoritma, Semester Ganjil 2026/2027
 S1 Informatika, Telkom University Kampus Surabaya
 
+**Kelompok:** A DAY IN MY LIFE (Kelas IF-05-04)
+
+| No. | Nama anggota | NIM |
+| --- | --- | --- |
+| 1 | Moreno Maheswara Anggoro | 108072500044 |
+| 2 | Auzan Aditya F | 108072500004 |
+| 3 | Arian Zakky Choiruli | 108072500051 |
+
+Dosen pengampu: Affifah Mutiara Pertiwi, S.Kom., M.Cs.
+
 Aplikasi web untuk **menghitung banyaknya kemungkinan susunan formasi**: 11 posisi di lapangan diisi dari **N pemain yang tersedia**, dengan skala N bersumber dari dataset FIFA17 (misalnya satu skuad 18–33 pemain, sampai seluruh 17.560 pemain).
 
 Banyak susunan formasi = P(N, 11) = N × (N − 1) × … × (N − 10) = **N! / (N − 11)!**
